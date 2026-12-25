@@ -17,18 +17,17 @@ export async function POST(request: Request) {
       checkType?: "check_in" | "check_out";
       samples?: GpsSample[];
       activityNote?: string;
-      photoDataUrl?: string;
+      photoDataUrl?: string | null;
       deviceToken?: string;
     };
 
     if (
       !body.checkType ||
       !["check_in", "check_out"].includes(body.checkType) ||
-      !Array.isArray(body.samples) ||
-      !body.photoDataUrl
+      !Array.isArray(body.samples)
     ) {
       return NextResponse.json(
-        { error: "Data presensi tidak lengkap (foto selfie, koordinat, dan tipe absen wajib)." },
+        { error: "Data presensi tidak lengkap (koordinat GPS dan tipe absen wajib)." },
         { status: 400 }
       );
     }

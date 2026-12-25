@@ -49,7 +49,7 @@ interface AttendanceRecord {
   location_category: "di_kantor" | "dinas_luar";
   address_text: string | null;
   activity_note: string | null;
-  photo_url: string;
+  photo_url: string | null;
   punctuality_status: string;
   late_minutes: number;
   captured_at: string;
@@ -377,10 +377,6 @@ export default function EmployeeAttendancePanel({
       setFeedback({ type: "err", text: "Silakan ambil koordinat GPS terlebih dahulu." });
       return;
     }
-    if (!selfieDataUrl) {
-      setFeedback({ type: "err", text: "Ambil foto selfie ber-watermark terlebih dahulu." });
-      return;
-    }
     if (
       locationPreview.locationCategory === "dinas_luar" &&
       activityNote.trim().length < 10
@@ -702,11 +698,12 @@ export default function EmployeeAttendancePanel({
             )}
           </div>
 
-          {/* Langkah 2: Live Selfie Ber-Watermark */}
+          {/* Langkah 2: Live Selfie Ber-Watermark (Opsional) */}
           <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
             <h2 className="font-bold text-slate-800 text-sm flex items-center gap-2">
               <Camera className="w-4 h-4 text-teal-700" />
-              2. Live Selfie &amp; Watermark Koordinat
+              2. Live Selfie &amp; Watermark Koordinat{" "}
+              <span className="text-slate-400 text-xs font-normal">(Opsional)</span>
             </h2>
 
             {!cameraActive && !selfieDataUrl && (
@@ -828,12 +825,19 @@ export default function EmployeeAttendancePanel({
                 key={item.id}
                 className="bg-white rounded-2xl border border-slate-200 p-3.5 flex gap-3.5 items-start shadow-xs"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.photo_url}
-                  alt="Selfie"
-                  className="w-20 h-20 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100"
-                />
+                {item.photo_url ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={item.photo_url}
+                    alt="Selfie"
+                    className="w-20 h-20 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100"
+                  />
+                ) : (
+                  <div className="w-20 h-20 rounded-xl border border-dashed border-slate-200 shrink-0 bg-slate-50 flex flex-col items-center justify-center text-[10px] text-slate-400">
+                    <Camera className="w-5 h-5 mb-0.5" />
+                    Tanpa foto
+                  </div>
+                )}
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-bold text-sm text-slate-900">

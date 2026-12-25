@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS attendances (
     matched_poi_id         INTEGER REFERENCES known_locations(id),
     address_text           TEXT,
     activity_note          TEXT,
-    photo_url              TEXT NOT NULL,
+    photo_url              TEXT,
     punctuality_status     TEXT NOT NULL,
     late_minutes           INTEGER NOT NULL DEFAULT 0,
     captured_at            TEXT NOT NULL,

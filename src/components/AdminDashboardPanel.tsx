@@ -214,7 +214,7 @@ export default function AdminDashboardPanel({
           : p.location_category === "di_kantor"
           ? "teal"
           : "amber",
-      photoUrl: p.photo_url,
+      photoUrl: p.photo_url || undefined,
       timeText: p.time_wib,
       distanceText: p.distance_label,
       addressText: p.address_text || undefined,
@@ -603,12 +603,18 @@ export default function AdminDashboardPanel({
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       <div className="flex items-center gap-2">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={r.photo_url}
-                          alt="Selfie"
-                          className="w-10 h-10 rounded-lg object-cover border border-slate-200"
-                        />
+                        {r.photo_url ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={r.photo_url}
+                            alt="Selfie"
+                            className="w-10 h-10 rounded-lg object-cover border border-slate-200"
+                          />
+                        ) : (
+                          <div className="w-10 h-10 rounded-lg border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center text-[9px] text-slate-400 text-center leading-tight">
+                            Tanpa foto
+                          </div>
+                        )}
                         <div>
                           <div className="font-mono text-[11px] text-slate-600">
                             {r.latitude.toFixed(5)}, {r.longitude.toFixed(5)}

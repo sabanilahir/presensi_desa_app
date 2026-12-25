@@ -56,7 +56,7 @@ export interface AttendanceRow {
   matched_poi_id: number | null;
   address_text: string | null;
   activity_note: string | null;
-  photo_url: string;
+  photo_url: string | null;
   punctuality_status: "tepat_waktu" | "terlambat" | "pulang_cepat" | "normal";
   late_minutes: number;
   captured_at: string;
@@ -171,7 +171,7 @@ async function initSchemaAndSeed(): Promise<void> {
       matched_poi_id         INTEGER REFERENCES known_locations(id),
       address_text           TEXT,
       activity_note          TEXT,
-      photo_url              TEXT NOT NULL,
+      photo_url              TEXT,
       punctuality_status     TEXT NOT NULL,
       late_minutes           INTEGER NOT NULL DEFAULT 0,
       captured_at            TEXT NOT NULL,
@@ -189,6 +189,7 @@ async function initSchemaAndSeed(): Promise<void> {
 
     CREATE INDEX IF NOT EXISTS idx_attendances_date ON attendances (attendance_date DESC);
     CREATE INDEX IF NOT EXISTS idx_attendances_user_date ON attendances (user_id, attendance_date DESC);
+    ALTER TABLE attendances ALTER COLUMN photo_url DROP NOT NULL;
 
     CREATE TABLE IF NOT EXISTS leave_requests (
       id             TEXT PRIMARY KEY,

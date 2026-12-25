@@ -7,7 +7,7 @@ export interface OfflineAttendanceItem {
   checkType: "check_in" | "check_out";
   samples: GpsSample[];
   activityNote: string;
-  photoDataUrl: string;
+  photoDataUrl?: string | null;
   deviceToken: string;
   capturedAtIso: string;
   previewLabel: string;

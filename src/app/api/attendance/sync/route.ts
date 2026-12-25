@@ -17,7 +17,7 @@ export async function POST(request: Request) {
       checkType?: "check_in" | "check_out";
       samples?: GpsSample[];
       activityNote?: string;
-      photoDataUrl?: string;
+      photoDataUrl?: string | null;
       deviceToken?: string;
       capturedAtIso?: string;
     };
@@ -26,7 +26,6 @@ export async function POST(request: Request) {
       !body.checkType ||
       !["check_in", "check_out"].includes(body.checkType) ||
       !Array.isArray(body.samples) ||
-      !body.photoDataUrl ||
       !body.capturedAtIso
     ) {
       return NextResponse.json(

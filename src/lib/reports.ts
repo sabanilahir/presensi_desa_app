@@ -27,7 +27,7 @@ export interface ReportRowItem {
   poi_name: string | null;
   address_text: string | null;
   activity_note: string | null;
-  photo_url: string;
+  photo_url: string | null;
   punctuality_status: string;
   late_minutes: number;
   captured_at: string;

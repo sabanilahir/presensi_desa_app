@@ -24,7 +24,7 @@ export interface SubmitAttendanceInput {
   checkType: "check_in" | "check_out";
   samples: GpsSample[];
   activityNote: string;
-  photoDataUrl: string;
+  photoDataUrl?: string | null;
   deviceToken: string;
   capturedAtIso?: string;
   isOfflineSync?: boolean;
@@ -172,8 +172,10 @@ export async function processAttendanceSubmission(
     lateToleranceMin: office.late_tolerance_min,
   });
 
-  // 6. Simpan foto ber-watermark & reverse geocode
-  const photoUrl = await saveBase64Image(input.photoDataUrl, "attendances");
+  // 6. Simpan foto ber-watermark (jika ada) & reverse geocode
+  const photoUrl = input.photoDataUrl
+    ? await saveBase64Image(input.photoDataUrl, "attendances")
+    : null;
   const addressText = await reverseGeocode(
     gpsEval.bestSample.latitude,
     gpsEval.bestSample.longitude
