@@ -1,6 +1,6 @@
 {
-  "name": "Presensi Kelurahan Sukamaju",
-  "short_name": "Presensi Desa",
+  "name": "Presensi Desa Kragilan — Gantiwarno, Klaten",
+  "short_name": "Presensi Kragilan",
   "description": "Aplikasi presensi perangkat kelurahan berbasis koordinat GPS, live selfie watermark, dan mode offline-first.",
   "start_url": "/",
   "display": "standalone",

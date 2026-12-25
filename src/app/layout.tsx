@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Presensi Kelurahan — Koordinat & Laporan Lapangan",
+  title: "Presensi Desa Kragilan — Gantiwarno, Klaten",
   description:
     "Sistem presensi perangkat kelurahan berbasis koordinat GPS, live selfie watermark, device binding, dan laporan pimpinan.",
   manifest: "/manifest.json",

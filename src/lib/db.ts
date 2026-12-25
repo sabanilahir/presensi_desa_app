@@ -211,10 +211,66 @@ async function initSchemaAndSeed(): Promise<void> {
     );
   `);
 
-  const countRes = await pool.query<{ cnt: string }>(
-    "SELECT COUNT(*)::text AS cnt FROM office_settings"
+  const existingOffice = await pool.query<{ id: number; kelurahan_name: string }>(
+    "SELECT id, kelurahan_name FROM office_settings ORDER BY id ASC LIMIT 1"
   );
-  if (Number(countRes.rows[0]?.cnt || 0) > 0) return;
+
+  // Migrasi satu kali jika database masih memakai data sampel awal Kelurahan Sukamaju
+  if (existingOffice.rows.length > 0) {
+    if (existingOffice.rows[0].kelurahan_name === "Kelurahan Sukamaju") {
+      await pool.query(
+        `UPDATE office_settings
+         SET kelurahan_name = $1, office_address = $2, latitude = $3, longitude = $4, updated_at = NOW()
+         WHERE id = $5`,
+        [
+          "Desa / Kelurahan Kragilan",
+          "Jl. Pamong Praja No. 2004, Kragilan, Kec. Gantiwarno, Kab. Klaten",
+          -7.787113,
+          110.574562,
+          existingOffice.rows[0].id,
+        ]
+      );
+
+      await pool.query(
+        `UPDATE known_locations SET name = $1, category = $2, latitude = $3, longitude = $4, radius_m = $5 WHERE name = 'Kantor Kecamatan Sukamaju'`,
+        ["Kantor Kecamatan Gantiwarno", "kecamatan", -7.769106, 110.566775, 120]
+      );
+      await pool.query(
+        `UPDATE known_locations SET name = $1, category = $2, latitude = $3, longitude = $4, radius_m = $5 WHERE name = 'Balai RW 03 Dusun Krajan'`,
+        ["Balai Dusun Teluk, Kragilan", "balai_rw", -7.78542, 110.57215, 100]
+      );
+      await pool.query(
+        `UPDATE known_locations SET name = $1, category = $2, latitude = $3, longitude = $4, radius_m = $5 WHERE name = 'Poskesdes Melati'`,
+        ["Puskesmas Gantiwarno", "posko", -7.769114, 110.56601, 100]
+      );
+
+      await pool.query(
+        `UPDATE attendances
+         SET latitude = -7.787150, longitude = 110.574520, distance_from_office_m = 6.19,
+             address_text = 'Jl. Pamong Praja No. 2004, Kragilan, Gantiwarno, Klaten'
+         WHERE device_hash = 'seed-device-sekdes'`
+      );
+      await pool.query(
+        `UPDATE attendances
+         SET latitude = -7.769106, longitude = 110.566775, distance_from_office_m = 2178.34,
+             address_text = 'Jl. Raya Jabung No. 23, Kec. Gantiwarno, Klaten'
+         WHERE device_hash = 'seed-device-kasi'`
+      );
+      await pool.query(
+        `UPDATE attendances
+         SET latitude = -7.785420, longitude = 110.572150, distance_from_office_m = 325.66,
+             address_text = 'Dusun Teluk, Desa Kragilan, Gantiwarno, Klaten'
+         WHERE device_hash = 'seed-device-kadus'`
+      );
+      await pool.query(
+        `UPDATE attendances
+         SET latitude = -7.787080, longitude = 110.574590, distance_from_office_m = 4.79,
+             address_text = 'Jalan Ngandong - Kragilan, Desa Kragilan, Gantiwarno, Klaten'
+         WHERE latitude BETWEEN -6.92 AND -6.91`
+      );
+    }
+    return;
+  }
 
   await pool.query(
     `INSERT INTO office_settings (
@@ -222,10 +278,10 @@ async function initSchemaAndSeed(): Promise<void> {
       office_radius_m, max_gps_accuracy_m, work_start_time, work_end_time, late_tolerance_min
     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
     [
-      "Kelurahan Sukamaju",
-      "Jl. Merdeka No. 12, Kec. Sukamaju",
-      -6.914744,
-      107.60981,
+      "Desa / Kelurahan Kragilan",
+      "Jl. Pamong Praja No. 2004, Kragilan, Kec. Gantiwarno, Kab. Klaten",
+      -7.787113,
+      110.574562,
       100,
       75,
       "07:30:00",
@@ -241,21 +297,21 @@ async function initSchemaAndSeed(): Promise<void> {
        ($6, $7, $8, $9, $10),
        ($11, $12, $13, $14, $15)`,
     [
-      "Kantor Kecamatan Sukamaju",
+      "Kantor Kecamatan Gantiwarno",
       "kecamatan",
-      -6.9092,
-      107.6145,
+      -7.769106,
+      110.566775,
       120,
-      "Balai RW 03 Dusun Krajan",
+      "Balai Dusun Teluk, Kragilan",
       "balai_rw",
-      -6.9188,
-      107.6042,
-      80,
-      "Poskesdes Melati",
+      -7.78542,
+      110.57215,
+      100,
+      "Puskesmas Gantiwarno",
       "posko",
-      -6.9125,
-      107.6015,
-      80,
+      -7.769114,
+      110.56601,
+      100,
     ]
   );
 
@@ -315,14 +371,14 @@ async function initSchemaAndSeed(): Promise<void> {
       captured_at, server_received_at, is_offline_sync,
       device_hash, gps_sample_count, needs_review, verification_status
     ) VALUES
-      ($1, $2, $3, 'check_in', -6.91481, 107.60978, 14.5, 8.1, 'di_kantor', NULL,
-       'Jl. Merdeka No. 12, Kelurahan Sukamaju', 'Apel pagi & pelayanan administrasi kependudukan',
+      ($1, $2, $3, 'check_in', -7.787150, 110.574520, 14.5, 6.19, 'di_kantor', NULL,
+       'Jl. Pamong Praja No. 2004, Kragilan, Gantiwarno, Klaten', 'Apel pagi & pelayanan administrasi kependudukan',
        '/demo-selfie.svg', 'tepat_waktu', 0, $4, $5, 0, 'seed-device-sekdes', 3, 0, 'valid'),
-      ($6, $7, $8, 'check_in', -6.90922, 107.61453, 18.2, 808.4, 'dinas_luar', 1,
-       'Jl. Raya Kecamatan No. 4, Sukamaju', 'Rapat koordinasi penyaluran BLT & data DTKS di Kantor Kecamatan',
+      ($6, $7, $8, 'check_in', -7.769106, 110.566775, 18.2, 2178.34, 'dinas_luar', 1,
+       'Jl. Raya Jabung No. 23, Kec. Gantiwarno, Klaten', 'Rapat koordinasi penyaluran BLT & data DTKS di Kantor Kecamatan',
        '/demo-selfie.svg', 'tepat_waktu', 0, $9, $10, 0, 'seed-device-kasi', 4, 0, 'valid'),
-      ($11, $12, $13, 'check_in', -6.91885, 107.60424, 24.0, 767.3, 'dinas_luar', 2,
-       'Lingkungan Balai RW 03 Dusun Krajan, Sukamaju', 'Monitoring kerja bakti & pendataan warga kurang mampu',
+      ($11, $12, $13, 'check_in', -7.785420, 110.572150, 24.0, 325.66, 'dinas_luar', 2,
+       'Dusun Teluk, Desa Kragilan, Gantiwarno, Klaten', 'Monitoring kerja bakti & pendataan warga kurang mampu',
        '/demo-selfie.svg', 'terlambat', 19, $14, $15, 1, 'seed-device-kadus', 3, 0, 'valid')`,
     [
       crypto.randomUUID(),
