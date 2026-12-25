@@ -1,0 +1,18 @@
+{
+  "name": "Presensi Kelurahan Sukamaju",
+  "short_name": "Presensi Desa",
+  "description": "Aplikasi presensi perangkat kelurahan berbasis koordinat GPS, live selfie watermark, dan mode offline-first.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
