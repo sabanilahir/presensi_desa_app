@@ -11,14 +11,14 @@ export interface WatermarkMetadata {
 }
 
 /**
- * Mengambil frame kamera video dan membubuhkan watermark permanen
- * (nama, jabatan, waktu lokal, koordinat GPS, status lokasi).
+ * Mengambil frame kamera video, memperkecil ke lebar 480px, membubuhkan
+ * watermark permanen, dan mengompres ke WebP (~20-35 KB) agar hemat storage.
  */
 export function captureWatermarkedSelfie(
   video: HTMLVideoElement,
   meta: WatermarkMetadata
 ): string {
-  const targetWidth = 720;
+  const targetWidth = 480;
   const ratio =
     video.videoWidth > 0 && video.videoHeight > 0
       ? video.videoHeight / video.videoWidth
@@ -42,8 +42,8 @@ export function captureWatermarkedSelfie(
   ctx.restore();
 
   // Footer watermark semi-transparan
-  const barHeight = 98;
-  ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+  const barHeight = 74;
+  ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
   ctx.fillRect(0, targetHeight - barHeight, targetWidth, barHeight);
 
   const formattedDate = meta.capturedAt.toLocaleString("id-ID", {
@@ -57,26 +57,30 @@ export function captureWatermarkedSelfie(
   });
 
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 18px sans-serif";
-  ctx.fillText(`${meta.fullName} — ${meta.jabatan}`, 16, targetHeight - 68);
+  ctx.font = "bold 13px sans-serif";
+  ctx.fillText(`${meta.fullName} — ${meta.jabatan}`, 12, targetHeight - 52);
 
   ctx.fillStyle = "#5eead4";
-  ctx.font = "bold 14px monospace";
+  ctx.font = "bold 11px monospace";
   ctx.fillText(
     `${meta.locationLabel} • ${formattedDate} WIB`,
-    16,
-    targetHeight - 44
+    12,
+    targetHeight - 33
   );
 
   ctx.fillStyle = "#cbd5e1";
-  ctx.font = "13px monospace";
+  ctx.font = "10.5px monospace";
   ctx.fillText(
     `GPS: ${meta.latitude.toFixed(6)}, ${meta.longitude.toFixed(6)} (±${Math.round(
       meta.accuracyMeters
     )}m)`,
-    16,
-    targetHeight - 20
+    12,
+    targetHeight - 15
   );
 
-  return canvas.toDataURL("image/jpeg", 0.84);
+  const webpDataUrl = canvas.toDataURL("image/webp", 0.68);
+  if (webpDataUrl.startsWith("data:image/webp")) {
+    return webpDataUrl;
+  }
+  return canvas.toDataURL("image/jpeg", 0.72);
 }

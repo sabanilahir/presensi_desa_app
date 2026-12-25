@@ -120,8 +120,17 @@ export default function AdminDashboardPanel({
   const [newJabatan, setNewJabatan] = useState("");
   const [newPhone, setNewPhone] = useState("");
 
-  // Settings form
+  // Settings & storage maintenance state
   const [officeForm, setOfficeForm] = useState<LiveMapData["office"] | null>(null);
+  const [storageStats, setStorageStats] = useState<{
+    totalRecords: number;
+    totalUploadedPhotos: number;
+    eligible30d: number;
+    eligible60d: number;
+    eligible90d: number;
+  } | null>(null);
+  const [retentionDays, setRetentionDays] = useState(60);
+  const [cleaningStorage, setCleaningStorage] = useState(false);
   const [poiName, setPoiName] = useState("");
   const [poiCategory, setPoiCategory] = useState("kecamatan");
   const [poiLat, setPoiLat] = useState("");
@@ -155,10 +164,11 @@ export default function AdminDashboardPanel({
   }, [startDate, endDate, filterUserId, filterCategory]);
 
   const loadUsersAndApprovals = useCallback(async () => {
-    const [uRes, dRes, lRes] = await Promise.all([
+    const [uRes, dRes, lRes, sRes] = await Promise.all([
       fetch("/api/admin/users"),
       fetch("/api/admin/device-resets"),
       fetch("/api/leaves"),
+      fetch("/api/admin/storage-cleanup"),
     ]);
     if (uRes.ok) {
       const d = (await uRes.json()) as { users: AdminUser[] };
@@ -171,6 +181,16 @@ export default function AdminDashboardPanel({
     if (lRes.ok) {
       const d = (await lRes.json()) as { leaves: LeaveAdminItem[] };
       setLeaves(d.leaves || []);
+    }
+    if (sRes.ok) {
+      const d = (await sRes.json()) as {
+        totalRecords: number;
+        totalUploadedPhotos: number;
+        eligible30d: number;
+        eligible60d: number;
+        eligible90d: number;
+      };
+      setStorageStats(d);
     }
   }, []);
 
@@ -325,6 +345,26 @@ export default function AdminDashboardPanel({
     await fetch(`/api/admin/office-settings?id=${id}`, { method: "DELETE" });
     await loadLiveMap();
     onOfficeUpdated();
+  }
+
+  async function handleStorageCleanup() {
+    setCleaningStorage(true);
+    try {
+      const res = await fetch("/api/admin/storage-cleanup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ retentionDays }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { cleanedCount: number; cutoffDate: string };
+        setStatusMessage(
+          `Pembersihan selesai: ${data.cleanedCount} foto selfie (<= ${data.cutoffDate}) dihapus dari storage. Data koordinat & laporan tetap tersimpan.`
+        );
+        await Promise.all([loadUsersAndApprovals(), loadReports(), loadLiveMap()]);
+      }
+    } finally {
+      setCleaningStorage(false);
+    }
   }
 
   const exportQuery = new URLSearchParams({
@@ -1092,6 +1132,58 @@ export default function AdminDashboardPanel({
                     </button>
                   </div>
                 ))}
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3 text-xs">
+              <h3 className="font-bold text-slate-800 text-sm">
+                Pemeliharaan Storage Foto Selfie
+              </h3>
+              <p className="text-slate-500">
+                Foto otomatis dikompres ke WebP 480px (~25 KB). Anda dapat menghapus foto
+                lama agar kuota hosting tetap lega—data koordinat, alamat, &amp; laporan
+                tetap tersimpan.
+              </p>
+              {storageStats && (
+                <div className="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                  <div>
+                    <div className="text-slate-500">Foto Selfie Tersimpan</div>
+                    <div className="font-bold text-slate-900 text-sm">
+                      {storageStats.totalUploadedPhotos} file
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-slate-500">Total Catatan Presensi</div>
+                    <div className="font-bold text-slate-900 text-sm">
+                      {storageStats.totalRecords} baris
+                    </div>
+                  </div>
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={retentionDays}
+                  onChange={(e) => setRetentionDays(Number(e.target.value))}
+                  className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                >
+                  <option value={30}>
+                    Foto &gt; 30 hari ({storageStats?.eligible30d ?? 0} file)
+                  </option>
+                  <option value={60}>
+                    Foto &gt; 60 hari ({storageStats?.eligible60d ?? 0} file)
+                  </option>
+                  <option value={90}>
+                    Foto &gt; 90 hari ({storageStats?.eligible90d ?? 0} file)
+                  </option>
+                </select>
+                <button
+                  type="button"
+                  onClick={handleStorageCleanup}
+                  disabled={cleaningStorage}
+                  className="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white rounded-xl font-semibold cursor-pointer"
+                >
+                  {cleaningStorage ? "Membersihkan..." : "Bersihkan Foto Lama"}
+                </button>
               </div>
             </div>
           </div>

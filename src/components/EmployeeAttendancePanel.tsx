@@ -367,7 +367,12 @@ export default function EmployeeAttendancePanel({
       16,
       460
     );
-    setSelfieDataUrl(canvas.toDataURL("image/jpeg", 0.85));
+    const webpUrl = canvas.toDataURL("image/webp", 0.68);
+    setSelfieDataUrl(
+      webpUrl.startsWith("data:image/webp")
+        ? webpUrl
+        : canvas.toDataURL("image/jpeg", 0.72)
+    );
     setCameraError(null);
   }
 

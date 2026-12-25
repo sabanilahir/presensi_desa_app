@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { get, put } from "@vercel/blob";
+import { del, get, put } from "@vercel/blob";
 
 const UPLOADS_ROOT = path.join(process.cwd(), "data", "uploads");
 
@@ -81,4 +81,33 @@ export async function readUploadedImage(
     buffer: fs.readFileSync(fullPath),
     contentType: defaultType,
   };
+}
+
+/**
+ * Menghapus file foto dari Vercel Blob atau disk lokal berdasarkan URL '/api/uploads/...'.
+ */
+export async function deleteUploadedImage(photoUrl: string | null | undefined): Promise<boolean> {
+  if (!photoUrl || !photoUrl.startsWith("/api/uploads/")) {
+    return false;
+  }
+  const relPath = validateUploadSegments(
+    photoUrl.replace("/api/uploads/", "").split("/")
+  );
+  if (!relPath) return false;
+
+  if (isBlobStorageEnabled()) {
+    try {
+      await del(relPath);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  const fullPath = path.join(UPLOADS_ROOT, relPath);
+  if (fs.existsSync(fullPath)) {
+    fs.unlinkSync(fullPath);
+    return true;
+  }
+  return false;
 }
