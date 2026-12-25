@@ -21,7 +21,7 @@ export async function GET(request: Request) {
       queryOne<OfficeSettingsRow>("SELECT * FROM office_settings ORDER BY id ASC LIMIT 1"),
       queryAll<KnownLocationRow>("SELECT * FROM known_locations WHERE is_active = 1"),
       queryOne<{ cnt: string }>(
-        "SELECT COUNT(*)::text AS cnt FROM users WHERE is_active = 1 AND role = 'perangkat'"
+        "SELECT COUNT(*)::text AS cnt FROM users WHERE is_active = 1"
       ),
       queryAttendanceReports({ startDate: date, endDate: date }),
       queryOne<{ cnt: string }>(

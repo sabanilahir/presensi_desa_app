@@ -59,6 +59,7 @@ export default function LeafletMap({
       if (!active || !containerRef.current) return;
 
       if (mapRef.current) {
+        mapRef.current.stop();
         mapRef.current.remove();
         mapRef.current = null;
       }
@@ -66,6 +67,7 @@ export default function LeafletMap({
       mapInstance = L.map(containerRef.current, {
         center: [centerLat, centerLon],
         zoom: 15,
+        zoomAnimation: false,
       });
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -156,9 +158,9 @@ export default function LeafletMap({
       }
 
       if (boundsPoints.length > 1) {
-        map.fitBounds(boundsPoints, { padding: [32, 32], maxZoom: 16 });
+        map.fitBounds(boundsPoints, { padding: [32, 32], maxZoom: 16, animate: false });
       } else {
-        map.setView([centerLat, centerLon], 15);
+        map.setView([centerLat, centerLon], 15, { animate: false });
       }
     }
 
@@ -167,6 +169,7 @@ export default function LeafletMap({
     return () => {
       active = false;
       if (mapRef.current) {
+        mapRef.current.stop();
         mapRef.current.remove();
         mapRef.current = null;
       }
